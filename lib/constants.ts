@@ -24,6 +24,12 @@ export const UNAUTHORIZED_STATUSES = [401, 403];
 // Image Dimensions
 export const IMAGE_RENDER_DIMENSION = 1024;
 
+// AI model used for image-to-image rendering
+export const AI_IMAGE_MODEL = "gemini-3.1-flash-image";
+
+// Baseline prompt (simple) - compared against ROOMIFY_RENDER_PROMPT (strict) in our experiments
+export const BASELINE_RENDER_PROMPT = "Convert this 2D floor plan into a top-down 3D render.";
+
 
 //AI prompt we will be using behind
 export const ROOMIFY_RENDER_PROMPT = `
