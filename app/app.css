@@ -335,7 +335,7 @@
                 @apply relative bg-zinc-100 min-h-105;
 
                 .render-img {
-                    @apply w-full h-full object-contain transition-all duration-700 opacity-100 scale-100;
+                    @apply block mx-auto w-auto max-w-full h-auto max-h-[80vh] object-contain transition-all duration-700 opacity-100 scale-100; /* never stretch beyond the real image size */
                 }
 
                 &.is-processing {
