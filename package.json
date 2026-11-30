@@ -12,6 +12,7 @@
     "@heyputer/puter.js": "^2.6.5",
     "@react-router/node": "^8.5.2",
     "@react-router/serve": "^8.5.2",
+    "@tensorflow/tfjs": "^4.22.0",
     "isbot": "^5.1.36",
     "lucide-react": "^1.77.0",
     "react": "^19.3.1",
