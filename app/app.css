@@ -1,14 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-    --color-background: #fdfbf7;
-    --color-foreground: #1a1a1a;
+    /* "drafting table" palette: cool paper, architect's ink, blueprint blue */
+    --color-background: #f4f6f9;   /* paper */
+    --color-foreground: #12233d;   /* ink */
     --color-surface: #ffffff;
     --color-surface-highlight: #f3f4f6;
-    --color-primary: #f97316;
+    --color-primary: #2a55c4;      /* blueprint blue */
+    --color-primary-dark: #1e44a6;
+    --color-pencil: #5e6b7e;
+    --color-line: #d5dde8;
     --color-secondary: #3b82f6;
     --color-accent: #8b5cf6;
-    --font-serif: "Instrument Serif", serif;
+    --font-serif: "Archivo", sans-serif;
     --font-sans: Inter, sans-serif;
     --shadow-neobrutalism: 4px 4px 0px 0px rgba(0, 0, 0, 1);
 }
@@ -19,8 +23,8 @@
     }
 
     body {
-        background-color: #fdfbf7;
-        color: #1a1a1a;
+        background-color: #f4f6f9;
+        color: #12233d;
         font-family: Inter, sans-serif;
         -webkit-font-smoothing: antialiased;
     }
@@ -31,7 +35,9 @@
     h4,
     h5,
     h6 {
-        font-family: "Instrument Serif", serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 112%;
+        letter-spacing: -0.01em;
     }
 
     /* Custom Scrollbar */
@@ -41,7 +47,7 @@
     }
 
     ::-webkit-scrollbar-track {
-        background: #fdfbf7;
+        background: #f4f6f9;
     }
 
     ::-webkit-scrollbar-thumb {
@@ -162,7 +168,7 @@
             @apply bg-white rounded-xl shadow-2xl max-w-md w-full p-6 text-center border border-zinc-200;
 
             .icon {
-                @apply w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4;
+                @apply w-12 h-12 bg-[#e3eaf9] rounded-full flex items-center justify-center mx-auto mb-4;
 
                 .alert {
                     @apply text-primary w-6 h-6;
@@ -181,7 +187,7 @@
                 @apply flex flex-col space-y-3;
 
                 .confirm {
-                    @apply bg-primary hover:bg-orange-600 text-white;
+                    @apply bg-primary hover:bg-primary-dark text-white;
                 }
 
                 .cancel {
@@ -198,10 +204,10 @@
             @apply relative h-48 rounded-xl border-2 border-dashed transition-all duration-300 flex flex-col items-center justify-center cursor-pointer bg-zinc-50 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-100;
 
             &.is-dragging {
-                @apply border-primary bg-orange-50;
+                @apply border-primary bg-[#eef2fb];
 
                 .drop-icon {
-                    @apply bg-orange-100 text-primary;
+                    @apply bg-[#e3eaf9] text-primary;
                 }
             }
 
@@ -322,7 +328,7 @@
                     @apply flex flex-wrap items-center gap-3;
 
                     .export {
-                        @apply bg-primary text-white hover:bg-orange-600 h-9 border-none shadow-sm;
+                        @apply bg-primary text-white hover:bg-primary-dark h-9 border-none shadow-sm;
                     }
 
                     .share {
@@ -403,37 +409,48 @@
         @apply min-h-screen bg-background relative overflow-x-hidden text-foreground;
 
         .hero {
-            @apply pt-32 pb-20 px-6 max-w-7xl mx-auto flex flex-col items-center text-center;
+            @apply pt-28 pb-20 px-6 max-w-7xl mx-auto;
+
+            /* text on the left, the before/after showcase on the right */
+            .hero-grid {
+                @apply grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center mb-20;
+            }
+
+            .hero-copy {
+                @apply text-left;
+            }
 
             .announce {
-                @apply mb-8 inline-flex items-center px-3 py-1 rounded-md bg-white border border-zinc-200 shadow-sm;
+                @apply mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-line;
 
                 .dot {
-                    @apply w-4 h-4 rounded bg-blue-100 flex items-center justify-center mr-2;
+                    @apply w-2 h-2 rounded-full bg-primary relative;
 
                     .pulse {
-                        @apply w-2 h-2 rounded-full bg-blue-500 animate-pulse;
+                        @apply absolute inset-0 rounded-full bg-primary animate-ping opacity-60;
                     }
                 }
 
                 p {
-                    @apply text-[10px] font-bold uppercase tracking-widest text-zinc-600;
+                    @apply text-sm font-medium text-pencil;
                 }
             }
 
             h1 {
-                @apply text-6xl md:text-8xl font-serif leading-[0.95] text-black mb-8 max-w-5xl mx-auto;
+                @apply text-5xl md:text-7xl font-extrabold leading-[0.98] text-foreground mb-6;
+                font-stretch: 118%;
+                letter-spacing: -0.03em;
             }
 
             .subtitle {
-                @apply max-w-2xl mx-auto text-xs md:text-sm font-mono uppercase tracking-widest text-zinc-500 mb-10 leading-relaxed;
+                @apply max-w-xl text-lg text-pencil mb-10 leading-relaxed;
             }
 
             .actions {
-                @apply flex flex-col sm:flex-row gap-4 justify-center mb-16;
+                @apply flex flex-col sm:flex-row gap-3;
 
                 .cta {
-                    @apply inline-flex items-center justify-center rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background px-8 py-3 text-sm uppercase tracking-wide font-bold bg-primary text-white hover:bg-[#ea580c] shadow-md;
+                    @apply inline-flex items-center justify-center rounded-md transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 px-7 py-3.5 text-base font-semibold bg-primary text-white hover:bg-primary-dark shadow-md;
 
                     .icon {
                         @apply ml-2 w-4 h-4;
@@ -441,7 +458,32 @@
                 }
 
                 .demo {
-                    @apply px-8 bg-white rounded-md hover:bg-zinc-50;
+                    @apply inline-flex items-center justify-center px-7 py-3.5 text-base font-semibold rounded-md bg-white border border-line text-foreground hover:border-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+                }
+            }
+
+            /* the one memorable thing: a real plan turning into a real render */
+            .showcase {
+                @apply relative;
+
+                .sheet {
+                    @apply relative w-full max-w-[400px] mx-auto bg-white rounded-lg border border-line p-3 shadow-[0_30px_60px_-20px_rgba(18,35,61,0.35)];
+                }
+
+                .tag {
+                    @apply absolute top-6 z-10 px-2.5 py-1 rounded text-xs font-semibold pointer-events-none;
+
+                    &.before {
+                        @apply left-6 bg-white/90 text-foreground border border-line;
+                    }
+
+                    &.after {
+                        @apply right-6 bg-primary text-white;
+                    }
+                }
+
+                .caption {
+                    @apply mt-4 text-sm text-pencil text-center;
                 }
             }
 
@@ -452,8 +494,8 @@
                     @apply absolute inset-0 opacity-40 pointer-events-none;
 
                     background-image:
-                            linear-gradient(#3b82f6 1px, transparent 1px),
-                            linear-gradient(90deg, #3b82f6 1px, transparent 1px);
+                            linear-gradient(#2a55c4 1px, transparent 1px),
+                            linear-gradient(90deg, #2a55c4 1px, transparent 1px);
 
                     background-size: 60px 60px;
                 }
@@ -465,10 +507,10 @@
                         @apply text-center mb-6;
 
                         .upload-icon {
-                            @apply w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3;
+                            @apply w-12 h-12 bg-[#e3eaf9] rounded-full flex items-center justify-center mx-auto mb-3;
 
                             .icon {
-                                @apply text-orange-500 w-6 h-6;
+                                @apply text-primary w-6 h-6;
                             }
                         }
 
@@ -594,6 +636,97 @@
 
         &.loading {
             @apply text-sm text-zinc-500;
+        }
+    }
+}
+
+/* ---------- home info sections (Product / Our AI / Pricing) ---------- */
+@layer components {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    .info-section {
+        @apply py-24 bg-background border-b border-zinc-100 scroll-mt-20;
+
+        &.alt {
+            @apply bg-white;
+        }
+
+        .info-inner {
+            @apply max-w-7xl mx-auto px-6;
+        }
+
+        .eyebrow {
+            @apply text-sm font-semibold text-primary mb-2;
+        }
+
+        h2 {
+            @apply text-3xl md:text-4xl font-serif font-bold text-black mb-4;
+        }
+
+        .lead {
+            @apply text-zinc-600 max-w-3xl mb-10;
+        }
+
+        .info-grid {
+            @apply grid grid-cols-1 gap-6 mt-8;
+
+            &.four {
+                @apply md:grid-cols-2 lg:grid-cols-4;
+            }
+        }
+
+        .info-card {
+            @apply bg-white rounded-xl border border-zinc-200 p-6 shadow-sm;
+
+            .step {
+                @apply text-xs font-mono text-primary;
+            }
+
+            h3 {
+                @apply text-lg font-serif font-bold text-black mt-2 mb-2;
+            }
+
+            p {
+                @apply text-sm text-zinc-600;
+            }
+        }
+
+        .stat-card {
+            @apply bg-background rounded-xl border border-zinc-200 p-6 text-center;
+
+            .stat {
+                @apply block text-4xl font-serif font-bold text-black mb-2;
+            }
+
+            p {
+                @apply text-sm text-zinc-600;
+            }
+        }
+
+        .price-card {
+            @apply max-w-md mt-8 bg-white rounded-xl border border-zinc-200 p-8 shadow-sm;
+
+            .price-head {
+                @apply flex items-baseline justify-between mb-6;
+
+                h3 {
+                    @apply text-xl font-serif font-bold text-black;
+                }
+
+                .price {
+                    @apply text-3xl font-bold text-primary;
+                }
+            }
+
+            ul {
+                @apply space-y-3 text-sm text-zinc-700 mb-8;
+            }
+
+            .cta {
+                @apply inline-block bg-primary text-white font-bold uppercase tracking-wide text-sm px-6 py-3 rounded-md hover:bg-primary-dark;
+            }
         }
     }
 }

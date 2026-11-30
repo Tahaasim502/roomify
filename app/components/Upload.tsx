@@ -13,7 +13,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png"];
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 type UploadProps = {
-    onComplete?: (base64Data: string) => void;
+    onComplete?: (base64Data: string, floorPlanConfidence?: number | null) => void;
 };
 
 const Upload = ({ onComplete = () => {} }: UploadProps) => {
@@ -64,8 +64,10 @@ const Upload = ({ onComplete = () => {} }: UploadProps) => {
             if (typeof base64Data !== "string") return;
 
             //2) our AI model checks if the image is actually a floor plan
+            let floorPlanConfidence: number | null = null;
             try {
                 const result = await checkFloorPlan(base64Data);
+                floorPlanConfidence = result.confidence;
                 console.log(`Floor plan confidence: ${(result.confidence * 100).toFixed(1)}%`);
 
                 if (!result.isFloorPlan) {
@@ -90,7 +92,7 @@ const Upload = ({ onComplete = () => {} }: UploadProps) => {
                         }
 
                         redirectTimeoutRef.current = setTimeout(() => {
-                            onComplete(base64Data);
+                            onComplete(base64Data, floorPlanConfidence);
                             redirectTimeoutRef.current = null;
                         }, REDIRECT_DELAY_MS);
                     }

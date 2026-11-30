@@ -16,7 +16,7 @@ const Navbar = () => {
         await signOut();
       }
       catch (e){
-        console.error(`Puter signed in failed ${e}`);
+        console.error(`Puter sign out failed ${e}`);
       }
       return;
     }
@@ -27,7 +27,7 @@ const Navbar = () => {
     }
     catch(e)
     {
-      console.error(`Puter sign out failed ${e}`);
+      console.error(`Puter sign in failed ${e}`);
     }
   };
   
@@ -39,14 +39,14 @@ const Navbar = () => {
           <div className="brand">
             <Box className="logo" />
             <span className="name">
-              Rommify
+              Roomify
             </span>
           </div>
           <ul className="links">
-            <a href="#">Product</a>
-            <a href="#">Pricing</a>
-            <a href="#">Community</a>
-            <a href="#">Enterprise</a>
+            <a href="/#how-it-works">Product</a>
+            <a href="/#our-ai">Our AI</a>
+            <a href="/#pricing">Pricing</a>
+            <a href="/#projects">Projects</a>
           </ul>
         </div>
 
