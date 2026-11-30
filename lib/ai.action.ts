@@ -19,6 +19,15 @@ export const fetchAsDataUrl = async (url: string): Promise<string> => {
     });
 };
 
+//read the width/height of the uploaded plan so the render keeps the same shape (tall plan -> tall render)
+const getImageSize = (dataUrl: string) =>
+    new Promise<{ w: number; h: number }>((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+        img.onerror = () => resolve({ w: 1, h: 1 }); //fallback: square
+        img.src = dataUrl;
+    });
+
 //sends the 2D floor plan + prompt to the AI model and gets the 3D render back
 //prompt is optional so we can test different prompts (baseline vs strict) for the results chapter
 export const generate3DView = async ({ sourceImage, prompt = ROOMIFY_RENDER_PROMPT }: Generate3DViewParams) => {
@@ -36,12 +45,17 @@ export const generate3DView = async ({ sourceImage, prompt = ROOMIFY_RENDER_PROM
         throw new Error("Invalid source image payload");
     }
 
+    //scale the plan's shape so the longest side = IMAGE_RENDER_DIMENSION (e.g. 671x1280 -> 538x1024)
+    const size = await getImageSize(dataUrl);
+    const scale = IMAGE_RENDER_DIMENSION / Math.max(size.w, size.h);
+    const ratio = { w: Math.round(size.w * scale), h: Math.round(size.h * scale) };
+
     const response = await puter.ai.txt2img(prompt, {
         provider: "gemini",
         model: AI_IMAGE_MODEL,
         input_image: base64Data,
         input_image_mime_type: mimeType, //gemini needs this for raw base64
-        ratio: { w: IMAGE_RENDER_DIMENSION, h: IMAGE_RENDER_DIMENSION },
+        ratio, //same shape as the uploaded plan
     });
 
     //in the browser puter returns an <img> element, the image is in .src

@@ -28,6 +28,9 @@ interface DesignItem {
     sharedBy?: string | null;
     sharedAt?: string | null;
     isPublic?: boolean;
+    updatedAt?: string;
+    floorPlanConfidence?: number | null; //our AI model: how sure it was this is a floor plan (0-1)
+    renderTimeMs?: number | null;        //how long the AI render took
 }
 
 interface DesignConfig {
@@ -54,6 +57,7 @@ type VisualizerLocationState = {
     ownerId?: string | null;
     name?: string | null;
     sharedBy?: string | null;
+    floorPlanConfidence?: number | null;
 };
 
 interface VisualizerProps {
