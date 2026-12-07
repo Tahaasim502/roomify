@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import { generate3DView } from "../../lib/ai.action";
+import { generate3DView, generateIsometricView } from "../../lib/ai.action";
 import { isHostedUrl } from "../../lib/utils";
 import { SHARE_STATUS_RESET_DELAY_MS } from "../../lib/constants";
 import { createProject, getProjectById } from "../../lib/puter.action";
-import { Box, Download, RefreshCcw, Share2, X } from "lucide-react";
+import { Box, Clock, Download, Layers, RefreshCcw, ScanSearch, Share2, X } from "lucide-react";
 import { Button } from "~/components/ui/Button";
 import { ReactCompareSlider, ReactCompareSliderImage } from "react-compare-slider";
 
@@ -27,21 +27,49 @@ const VisualizerId = ()=>
     const [currentImage, setCurrentImage] = useState<string | null>(initialRender || null);
 
     const [shareStatus, setShareStatus] = useState<"idle" | "copied">("idle");
+    type Tab = "render" | "isometric" | "compare";
+    const [tab, setTab] = useState<Tab>("render");
+    const [isoStatus, setIsoStatus] = useState<"idle" | "working" | "error">("idle");
+
+    //ISOMETRIC VIEW: ask the AI for a 3/4 "dollhouse" render, then save it with the project
+    const handleIsometric = async() => {
+        if(!project?.sourceImage || isoStatus === "working") return;
+        try
+        {
+            setIsoStatus("working");
+            setTab("isometric");
+            const result = await generateIsometricView({ sourceImage: project.sourceImage, renderedImage: project.renderedImage || currentImage });
+            console.log(`Isometric render took ${result.renderTimeMs} ms`);
+            if(!result.isometricImage) { setIsoStatus("error"); return; }
+
+            setProject({ ...project, isometricImage: result.isometricImage }); //show it straight away
+            const saved = await createProject({ item: { ...project, isometricImage: result.isometricImage }, visibility: "private" });
+            if(saved) setProject(saved);
+            setIsoStatus("idle");
+            setTab("isometric");
+        }
+        catch(e)
+        {
+            console.error(`Isometric render failed ${e}`);
+            setIsoStatus("error");
+        }
+    }
 
     const handleBack = () => navigate('/');
 
     //EXPORT: download the render as a png
     //(we fetch it as a blob first, because browsers ignore "download" on images from another website)
+    const exportUrl = tab === "isometric" ? project?.isometricImage : currentImage;
     const handleExport = async() => {
-        if(!currentImage) return;
+        if(!exportUrl) return;
 
         try
         {
-            const blob = await (await fetch(currentImage)).blob();
+            const blob = await (await fetch(exportUrl)).blob();
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = `roomify-${id || "design"}.png`;
+            link.download = `roomify-${id || "design"}${tab === "isometric" ? "-isometric" : ""}.png`;
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -160,120 +188,173 @@ const VisualizerId = ()=>
         runGeneration(project); //ask ai to render it
     }, [isLoading, project]);
 
+    const created = project?.timestamp ? new Date(project.timestamp).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
+    const status = isProcessing ? "Rendering" : currentImage ? "Rendered" : isLoading ? "Loading" : "Not rendered";
+    const tabs: { key: Tab; label: string; icon: typeof Box }[] = [
+        { key: "render", label: "AI render", icon: Layers },
+        { key: "isometric", label: "Isometric", icon: Box },
+        { key: "compare", label: "Before / after", icon: ScanSearch },
+    ];
+
     return(
-        <div className="visualizer">
-            <nav className="topbar">
-                <div className="brand">
-                    <Box className="logo"/>
-                    <span className="name">
-                        Roomify
-                    </span>
-                </div>
+        <div className="editor">
+            {/* ---------- top bar ---------- */}
+            <header className="editor-bar">
+                <div className="bar-inner">
+                    <button type="button" className="brand" onClick={handleBack} aria-label="Back to home">
+                        <Box className="logo" />
+                        <span className="name">Roomify</span>
+                    </button>
 
-                <Button variant="ghost" size="sm" onClick={handleBack} className="exit">
-                    <X className="icon" /> Exit Editor  
-                </Button>
-
-            </nav>
-
-            <section className="content">
-                <div className="panel">
-                <div className="panel-header">
-                    <div className="panel-meta">
-                        <p> Project </p>
-                        <h2>{project?.name || 'Untitled project'}</h2>
-                        <p className="note">
-                            Created by you
-                            {/* our AI results for this project */}
-                            {project?.floorPlanConfidence != null && (
-                                <> · ✓ Floor plan detected ({(project.floorPlanConfidence * 100).toFixed(1)}% sure)</>
-                            )}
-                            {project?.renderTimeMs != null && (
-                                <> · Rendered in {(project.renderTimeMs / 1000).toFixed(1)}s</>
-                            )}
-                        </p>
+                    <div className="bar-title">
+                        <span className="project-name">{project?.name || "Untitled project"}</span>
+                        <span className={`status ${status === "Rendered" ? "done" : status === "Rendering" ? "busy" : ""}`}>{status}</span>
                     </div>
 
-                    <div className="panel-actions">
-                        <Button size="sm" onClick={handleExport} className="export" disabled={!currentImage || isProcessing}>
-                            <Download className="w-4 h-4 mr-2" /> Export
-                        </Button>
-
-                        <Button size="sm" onClick={handleShare} className="share" disabled={!project?.renderedImage || !isHostedUrl(project.renderedImage)}>
-                            <Share2 className="w-4 h-4 mr-2"></Share2>
-                            {shareStatus === "copied" ? "Link copied!" : "Share"}
-                        </Button>
-                    </div>
+                    <Button variant="ghost" size="sm" onClick={handleBack} className="exit">
+                        <X className="icon" /> Close
+                    </Button>
                 </div>
-                
-                
-                <div className={`render-area ${isProcessing ? 'is-processing' : ''}`}>
-                    {currentImage ? (
-                        <img src={currentImage} alt="AI Rendered Image" className="render-img" />
-                    ): (
-                        <div className="render-placeholder">
-                            {project?.sourceImage && (
-                                <img src={project.sourceImage} alt="original image" className="render-fallback"></img>
+            </header>
 
-                            )}
-                        </div>
-                    )}
-                    
-                    {isProcessing && (
-                        <div className="render-overlay">
-                            <div className="rendering-card">
-                                <RefreshCcw className="spinner" />
-                                <span className="title">
-                                    Rendering...
-                                </span>
+            <main className="editor-body">
+                {/* ---------- stage: the big view with tabs ---------- */}
+                <section className="stage" aria-label="Views">
+                    <div className="stage-tabs" role="tablist">
+                        {tabs.map(({ key, label, icon: Icon }) => (
+                            <button
+                                key={key}
+                                type="button"
+                                role="tab"
+                                aria-selected={tab === key}
+                                className={tab === key ? "active" : ""}
+                                onClick={() => setTab(key)}
+                            >
+                                <Icon className="tab-icon" /> {label}
+                            </button>
+                        ))}
+                    </div>
 
-                                <span className="subtitle">
-                                    Generating your 3D visualisation
-                                </span>
+                    <div className={`stage-canvas ${tab === "compare" ? "is-compare" : ""}`}>
+                        {/* AI render (top-down) */}
+                        {tab === "render" && (
+                            currentImage ? (
+                                <img src={currentImage} alt="AI 3D render of the floor plan" className={`stage-img ${isProcessing ? "dim" : ""}`} />
+                            ) : project?.sourceImage ? (
+                                <img src={project.sourceImage} alt="Your floor plan" className="stage-img dim" />
+                            ) : (
+                                <p className="stage-empty">{isLoading ? "Loading your project…" : "This project couldn't be found."}</p>
+                            )
+                        )}
+
+                        {/* isometric dollhouse view */}
+                        {tab === "isometric" && (
+                            project?.isometricImage ? (
+                                <img src={project.isometricImage} alt="Isometric 3D view of the house" className={`stage-img ${isoStatus === "working" ? "dim" : ""}`} />
+                            ) : (
+                                <div className="stage-empty">
+                                    <Box className="empty-icon" />
+                                    <h3>See the whole house as a 3D model</h3>
+                                    <p>
+                                        {isoStatus === "error"
+                                            ? "The isometric view couldn't be created. Check your Puter AI credits and try again."
+                                            : "A three-quarter cutaway view of your house, like an architect's model. Built from your plan and the AI render."}
+                                    </p>
+                                    <Button size="sm" className="primary-action" onClick={handleIsometric} disabled={!project?.sourceImage || isoStatus === "working" || isProcessing}>
+                                        Create isometric view
+                                    </Button>
+                                    <span className="note">Uses one AI render credit</span>
+                                </div>
+                            )
+                        )}
+
+                        {/* before / after slider */}
+                        {tab === "compare" && (
+                            project?.sourceImage && currentImage ? (
+                                <ReactCompareSlider
+                                    defaultValue={50}
+                                    className="compare"
+                                    style={{ width: "100%", height: "100%" }}
+                                    itemOne={<ReactCompareSliderImage src={project.sourceImage} alt="Before: 2D floor plan" style={{ objectFit: "contain", background: "#ffffff" }} />}
+                                    itemTwo={<ReactCompareSliderImage src={currentImage} alt="After: AI render" style={{ objectFit: "contain", background: "#ffffff" }} />}
+                                />
+                            ) : (
+                                <p className="stage-empty">The comparison appears once the render is ready.</p>
+                            )
+                        )}
+
+                        {/* busy overlay */}
+                        {((tab === "render" && isProcessing) || (tab === "isometric" && isoStatus === "working")) && (
+                            <div className="stage-overlay" role="status">
+                                <div className="busy-card">
+                                    <RefreshCcw className="spinner" />
+                                    <span className="title">{tab === "render" ? "Rendering your plan…" : "Creating the isometric view…"}</span>
+                                    <span className="subtitle">This usually takes 15 to 30 seconds</span>
+                                </div>
                             </div>
+                        )}
 
-                        </div>
-                    )}
-                </div>
-
-                </div>
-
-                {/* before / after slider: drag the middle line to compare the plan with the AI render */}
-                {/* both images sit in the same fixed box and are shown whole (contain), so nothing gets zoomed or cropped */}
-                <div className="panel compare">
-                    <div className="panel-header">
-                        <div className="panel-meta">
-                            <p>Comparison</p>
-                            <h3>Before and After</h3>
-                        </div>
-                        <div className="hint">Drag to compare</div>
-                    </div>
-
-                    <div className="compare-stage">
-                        {project?.sourceImage && currentImage ? (
-                            <ReactCompareSlider
-                                defaultValue={50}
-                                style={{ width: "100%", height: "75vh", backgroundColor: "#ffffff" }}
-                                itemOne={
-                                    <ReactCompareSliderImage src={project.sourceImage} alt="Before: 2D floor plan" style={{ objectFit: "contain" }} />
-                                }
-                                itemTwo={
-                                    <ReactCompareSliderImage src={currentImage} alt="After: AI 3D render" style={{ objectFit: "contain" }} />
-                                }
-                            />
-                        ) : (
-                            <div className="compare-fallback">
-                                {project?.sourceImage && (
-                                    <img src={project.sourceImage} alt="Before" className="compare-img" />
-                                )}
+                        {tab === "compare" && project?.sourceImage && currentImage && (
+                            <div className="compare-labels" aria-hidden="true">
+                                <span>2D plan</span>
+                                <span>AI render</span>
                             </div>
                         )}
                     </div>
-                </div>
-            </section>
+                </section>
+
+                {/* ---------- sidebar: details and actions ---------- */}
+                <aside className="sidebar">
+                    <div className="card">
+                        <h2 className="card-title">{project?.name || "Untitled project"}</h2>
+                        <p className="card-sub">{created ? `Created ${created} · Only you can see it` : "Only you can see this project"}</p>
+
+                        <div className="actions">
+                            <Button size="sm" onClick={handleExport} className="primary-action" disabled={!exportUrl || isProcessing}>
+                                <Download className="w-4 h-4 mr-2" /> Download {tab === "isometric" ? "isometric view" : "render"}
+                            </Button>
+                            <Button size="sm" onClick={handleShare} className="secondary-action" disabled={!project?.renderedImage || !isHostedUrl(project.renderedImage)}>
+                                <Share2 className="w-4 h-4 mr-2" /> {shareStatus === "copied" ? "Link copied" : "Copy share link"}
+                            </Button>
+                            {project?.isometricImage && (
+                                <Button size="sm" onClick={handleIsometric} className="secondary-action" disabled={isoStatus === "working" || isProcessing}>
+                                    <Box className="w-4 h-4 mr-2" /> New isometric view
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <h3 className="card-heading">AI results</h3>
+
+                        <div className="metric">
+                            <div className="metric-row">
+                                <span>Floor plan check</span>
+                                <strong>{project?.floorPlanConfidence != null ? `${(project.floorPlanConfidence * 100).toFixed(1)}%` : "—"}</strong>
+                            </div>
+                            {project?.floorPlanConfidence != null && (
+                                <div className="bar" aria-hidden="true"><span style={{ width: `${project.floorPlanConfidence * 100}%` }} /></div>
+                            )}
+                            <p className="metric-note">Our MobileNetV2 model, run in your browser</p>
+                        </div>
+
+                        <div className="metric">
+                            <div className="metric-row">
+                                <span><Clock className="inline-icon" /> Render time</span>
+                                <strong>{project?.renderTimeMs != null ? `${(project.renderTimeMs / 1000).toFixed(1)} s` : "—"}</strong>
+                            </div>
+                        </div>
+
+                        <div className="metric">
+                            <div className="metric-row">
+                                <span>Views</span>
+                                <strong>{[currentImage, project?.isometricImage].filter(Boolean).length} of 2</strong>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </main>
         </div>
-
-
     )
 }
 

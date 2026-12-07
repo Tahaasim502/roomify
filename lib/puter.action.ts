@@ -40,6 +40,11 @@ export const createProject = async({item, visibility = "private"}: CreateProject
                 hosting, url:item.renderedImage, projectId, label: 'rendered',
             }) : null;
         
+        const hostedIsometric = projectId && item.isometricImage ?
+            await uploadImageToHosting({
+                hosting, url: item.isometricImage, projectId, label: 'isometric',
+            }) : null;
+
         const resolvedSource = hostedSource?.url || (isHostedUrl(item.sourceImage) ? item.sourceImage : '');
 
         if(!resolvedSource)
@@ -61,6 +66,7 @@ export const createProject = async({item, visibility = "private"}: CreateProject
             ...rest,
             sourceImage: resolvedSource,
             renderedImage: resolvedRender,
+            isometricImage: hostedIsometric?.url || (item.isometricImage && isHostedUrl(item.isometricImage) ? item.isometricImage : undefined),
         }
 
         try
