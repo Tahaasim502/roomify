@@ -269,142 +269,6 @@
         }
     }
 
-    .visualizer {
-        @apply min-h-screen bg-background pt-6 pb-10 px-4 md:px-6 flex flex-col items-center font-sans relative;
-
-        .topbar {
-            @apply w-full max-w-6xl flex items-center justify-between mb-6 px-2;
-
-            .brand {
-                @apply flex items-center space-x-2 cursor-pointer;
-
-                .logo {
-                    @apply w-6 h-6 text-black;
-                }
-
-                .name {
-                    @apply text-xl font-serif font-bold text-black tracking-tight;
-                }
-            }
-
-            .exit {
-                @apply text-zinc-500 hover:text-black hover:bg-zinc-100;
-
-                .icon {
-                    @apply w-5 h-5 mr-2;
-                }
-            }
-        }
-
-        .content {
-            @apply w-full max-w-6xl grid grid-cols-1 gap-6;
-        }
-
-        .panel {
-            @apply bg-white rounded-xl border border-zinc-200 shadow-2xl overflow-hidden;
-
-            .panel-header {
-                @apply flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-5 border-b border-zinc-100;
-
-                .panel-meta {
-                    p {
-                        @apply text-xs font-mono uppercase tracking-widest text-zinc-400;
-                    }
-
-                    h2 {
-                        @apply text-2xl font-serif font-bold text-black;
-                    }
-
-                    h3 {
-                        @apply text-lg font-serif font-bold text-black;
-                    }
-
-                    .note {
-                        @apply text-xs text-zinc-500 mt-1;
-                    }
-                }
-
-                .panel-actions {
-                    @apply flex flex-wrap items-center gap-3;
-
-                    .export {
-                        @apply bg-primary text-white hover:bg-primary-dark h-9 border-none shadow-sm;
-                    }
-
-                    .share {
-                        @apply bg-black text-white h-9 shadow-sm hover:bg-zinc-800;
-                    }
-                }
-            }
-
-            .render-area {
-                @apply relative bg-zinc-100 min-h-105;
-
-                .render-img {
-                    @apply block mx-auto w-auto max-w-full h-auto max-h-[80vh] object-contain transition-all duration-700 opacity-100 scale-100; /* never stretch beyond the real image size */
-                }
-
-                &.is-processing {
-                    .render-img {
-                        @apply opacity-50 blur-sm scale-105;
-                    }
-                }
-
-                .render-placeholder {
-                    @apply w-full h-full flex items-center justify-center;
-                }
-
-                .render-fallback {
-                    @apply w-full h-full object-contain opacity-50;
-                }
-
-                .render-overlay {
-                    @apply absolute inset-0 flex flex-col items-center justify-center z-30 bg-white/60 backdrop-blur-sm transition-opacity duration-300;
-
-                    .rendering-card {
-                        @apply bg-white px-6 py-4 rounded-xl border border-zinc-200 flex flex-col items-center shadow-2xl;
-
-                        .spinner {
-                            @apply w-8 h-8 mb-3 animate-spin text-primary;
-                        }
-
-                        .title {
-                            @apply text-sm font-bold text-black;
-                        }
-
-                        .subtitle {
-                            @apply text-xs text-zinc-500 mt-1;
-                        }
-                    }
-                }
-            }
-
-            &.compare {
-                @apply shadow-xl;
-
-                .panel-header {
-                    @apply flex items-center justify-between;
-
-                    .hint {
-                        @apply text-xs text-zinc-400;
-                    }
-                }
-
-                .compare-stage {
-                    @apply relative bg-zinc-100 overflow-hidden;
-                }
-
-                .compare-fallback {
-                    @apply flex items-center justify-center;
-                }
-
-                .compare-img {
-                    @apply w-full h-auto object-contain;
-                }
-            }
-        }
-    }
-
     .home {
         @apply min-h-screen bg-background relative overflow-x-hidden text-foreground;
 
@@ -726,6 +590,229 @@
 
             .cta {
                 @apply inline-block bg-primary text-white font-bold uppercase tracking-wide text-sm px-6 py-3 rounded-md hover:bg-primary-dark;
+            }
+        }
+    }
+}
+
+/* ---------- editor (project page) ---------- */
+@layer components {
+    .editor {
+        @apply min-h-screen bg-background text-foreground;
+
+        /* top bar */
+        .editor-bar {
+            @apply sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-line;
+
+            .bar-inner {
+                @apply max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4;
+            }
+
+            .brand {
+                @apply flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+
+                .logo {
+                    @apply w-6 h-6 text-foreground;
+                }
+
+                .name {
+                    @apply text-xl font-serif font-bold text-foreground;
+                }
+            }
+
+            .bar-title {
+                @apply hidden md:flex items-center gap-3 min-w-0;
+
+                .project-name {
+                    @apply font-semibold text-foreground truncate max-w-xs;
+                }
+
+                .status {
+                    @apply text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-pencil;
+
+                    &.done {
+                        @apply bg-[#e6f4ea] text-[#1e6b3a];
+                    }
+
+                    &.busy {
+                        @apply bg-[#e3eaf9] text-primary;
+                    }
+                }
+            }
+
+            .exit {
+                @apply text-pencil hover:text-foreground hover:bg-zinc-100;
+
+                @apply normal-case tracking-normal;
+
+                .icon {
+                    @apply w-4 h-4 mr-1.5;
+                }
+            }
+        }
+
+        /* layout: big stage + sidebar */
+        .editor-body {
+            @apply max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start;
+        }
+
+        /* stage */
+        .stage {
+            @apply bg-white rounded-xl border border-line overflow-hidden shadow-[0_24px_48px_-28px_rgba(18,35,61,0.35)];
+        }
+
+        .stage-tabs {
+            @apply flex gap-1 px-3 border-b border-line overflow-x-auto;
+
+            button {
+                @apply inline-flex items-center gap-2 px-4 py-3.5 text-sm font-semibold text-pencil border-b-2 border-transparent -mb-px whitespace-nowrap transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+
+                &.active {
+                    @apply text-primary border-primary;
+                }
+
+                .tab-icon {
+                    @apply w-4 h-4;
+                }
+            }
+        }
+
+        .stage-canvas {
+            @apply relative flex items-center justify-center p-6 md:p-10 h-[72vh] min-h-105;
+            /* faint blueprint grid behind the images */
+            background-color: #f7f9fc;
+            background-image:
+                linear-gradient(rgba(42, 85, 196, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(42, 85, 196, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+
+            &.is-compare {
+                @apply p-0;
+            }
+
+            .stage-img {
+                @apply max-w-full max-h-full w-auto h-auto object-contain rounded-md bg-white shadow-[0_16px_40px_-18px_rgba(18,35,61,0.45)] transition-[opacity,filter] duration-500;
+
+                &.dim {
+                    @apply opacity-60 blur-[2px];
+                }
+            }
+
+            .compare {
+                @apply bg-white;
+            }
+
+            .compare-labels {
+                @apply absolute top-4 inset-x-4 z-10 flex justify-between pointer-events-none;
+
+                span {
+                    @apply px-2.5 py-1 rounded text-xs font-semibold bg-white/90 text-foreground border border-line;
+
+                    &:last-child {
+                        @apply bg-primary text-white border-primary;
+                    }
+                }
+            }
+        }
+
+        .stage-empty {
+            @apply max-w-sm text-center text-sm text-pencil flex flex-col items-center gap-3;
+
+            .empty-icon {
+                @apply w-10 h-10 text-primary;
+            }
+
+            h3 {
+                @apply text-xl font-serif font-bold text-foreground;
+            }
+
+            .note {
+                @apply text-xs text-pencil;
+            }
+        }
+
+        .stage-overlay {
+            @apply absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[1px];
+
+            .busy-card {
+                @apply bg-white px-6 py-5 rounded-xl border border-line shadow-xl flex flex-col items-center;
+
+                .spinner {
+                    @apply w-7 h-7 mb-3 animate-spin text-primary;
+                }
+
+                .title {
+                    @apply text-sm font-semibold text-foreground;
+                }
+
+                .subtitle {
+                    @apply text-xs text-pencil mt-1;
+                }
+            }
+        }
+
+        /* sidebar */
+        .sidebar {
+            @apply flex flex-col gap-4 lg:sticky lg:top-24;
+        }
+
+        .card {
+            @apply bg-white rounded-xl border border-line p-5;
+
+            .card-title {
+                @apply text-xl font-serif font-bold text-foreground break-words;
+            }
+
+            .card-sub {
+                @apply text-sm text-pencil mt-1;
+            }
+
+            .card-heading {
+                @apply text-sm font-semibold text-foreground mb-3;
+            }
+
+            .actions {
+                @apply flex flex-col gap-2 mt-5;
+            }
+        }
+
+        .primary-action {
+            @apply w-full justify-center bg-primary text-white hover:bg-primary-dark h-10 border-none shadow-sm normal-case tracking-normal font-semibold;
+        }
+
+        .stage-empty .primary-action {
+            @apply w-auto px-6;
+        }
+
+        .secondary-action {
+            @apply w-full justify-center bg-white text-foreground border border-line hover:border-primary h-10 normal-case tracking-normal font-semibold;
+        }
+
+        .metric {
+            @apply py-3 border-t border-line first-of-type:border-t-0 first-of-type:pt-0;
+
+            .metric-row {
+                @apply flex items-center justify-between text-sm text-pencil;
+
+                strong {
+                    @apply text-foreground font-semibold;
+                }
+
+                .inline-icon {
+                    @apply inline w-3.5 h-3.5 mr-1 -mt-0.5;
+                }
+            }
+
+            .bar {
+                @apply mt-2 h-1.5 rounded-full bg-zinc-100 overflow-hidden;
+
+                span {
+                    @apply block h-full rounded-full bg-primary;
+                }
+            }
+
+            .metric-note {
+                @apply mt-1.5 text-xs text-pencil;
             }
         }
     }

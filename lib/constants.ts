@@ -62,3 +62,26 @@ STYLE & LIGHTING:
 - Materials: realistic wood/tile floors, clean walls, subtle shadows.
 - Finish: professional architectural visualization; no text, no watermarks, no logos.
 `.trim();
+
+//prompt for the isometric "dollhouse" view (image 1 = floor plan for the layout, image 2 = top-down render for the materials)
+export const ROOMIFY_ISOMETRIC_PROMPT = `
+TASK: Create a photorealistic ISOMETRIC 3D CUTAWAY ("dollhouse") view of this house.
+
+INPUTS:
+- Image 1 is the 2D floor plan: follow its layout exactly (rooms, walls, doors, windows, stairs, car porch).
+- Image 2 is a top-down 3D render of the same house: use its materials, colours and furniture style.
+
+CAMERA:
+- Three-quarter isometric view from an elevated diagonal angle (about 35-40 degrees down, rotated about 45 degrees).
+- The whole house fully visible and centred, with a little empty space around it.
+
+CUTAWAY:
+- No roof. Walls cut at about half height so the inside of every room is visible.
+- Keep wall thickness and depth visible so it clearly reads as a 3D model.
+
+CONTENT:
+- Realistic furniture only where the plan shows it (beds, sofas, dining table, kitchen counters, bathroom fittings, car).
+- Wooden or tiled floors, warm interior lighting, soft realistic shadows, a few plants outside.
+- Plain light grey background.
+- NO text, labels, dimensions, watermarks or logos.
+`.trim();

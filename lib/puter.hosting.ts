@@ -55,7 +55,7 @@ export const uploadImageToHosting = async({hosting, url, projectId, label}: Stor
     try 
     {
         //transforming the image, blob(binary data)
-        const resolved = label === "rendered" 
+        const resolved = label === "rendered" || label === "isometric" 
         ? await imageUrlToPngBlob(url) .then((blob) => blob ? {blob, contentType: 'image/png'} : null) : (await fetchBlobFromUrl(url));
         
         if(!resolved)

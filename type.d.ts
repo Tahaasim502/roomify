@@ -31,6 +31,7 @@ interface DesignItem {
     updatedAt?: string;
     floorPlanConfidence?: number | null; //our AI model: how sure it was this is a floor plan (0-1)
     renderTimeMs?: number | null;        //how long the AI render took
+    isometricImage?: string | null;      //3/4 isometric "dollhouse" render
 }
 
 interface DesignConfig {
@@ -120,7 +121,7 @@ interface StoreHostedImageParams {
     hosting: HostingConfig | null;
     url: string;
     projectId: string;
-    label: "source" | "rendered";
+    label: "source" | "rendered" | "isometric";
 }
 
 interface CreateProjectParams {

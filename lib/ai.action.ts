@@ -1,5 +1,5 @@
 import puter from "@heyputer/puter.js";
-import { ROOMIFY_RENDER_PROMPT, IMAGE_RENDER_DIMENSION, AI_IMAGE_MODEL } from "./constants";
+import { ROOMIFY_RENDER_PROMPT, ROOMIFY_ISOMETRIC_PROMPT, IMAGE_RENDER_DIMENSION, AI_IMAGE_MODEL } from "./constants";
 
 //turns any image url into a base64 data url so we can send it to the AI
 export const fetchAsDataUrl = async (url: string): Promise<string> => {
@@ -73,4 +73,28 @@ export const generate3DView = async ({ sourceImage, prompt = ROOMIFY_RENDER_PROM
         : await fetchAsDataUrl(rawImageUrl);
 
     return { renderedImage, renderedPath: undefined, renderTimeMs };
+};
+
+//ISOMETRIC VIEW: a second AI render in a 3/4 "dollhouse" style
+//the plan gives the layout, the top-down render (if we have one) gives the materials, so both views match
+export const generateIsometricView = async ({ sourceImage, renderedImage }: { sourceImage: string; renderedImage?: string | null }) => {
+    const startTime = performance.now();
+
+    const toDataUrl = (url: string) => (url.startsWith("data:") ? Promise.resolve(url) : fetchAsDataUrl(url));
+    const inputs = [await toDataUrl(sourceImage)];
+    if (renderedImage) inputs.push(await toDataUrl(renderedImage));
+
+    const response = await puter.ai.txt2img(ROOMIFY_ISOMETRIC_PROMPT, {
+        provider: "gemini",
+        model: AI_IMAGE_MODEL,
+        input_images: inputs, //data urls carry their own image type
+        ratio: { w: IMAGE_RENDER_DIMENSION, h: Math.round(IMAGE_RENDER_DIMENSION * 0.8) }, //landscape, like an architectural presentation
+    });
+
+    const rawImageUrl = (response as HTMLImageElement)?.src ?? null;
+    const renderTimeMs = Math.round(performance.now() - startTime);
+    if (!rawImageUrl) return { isometricImage: null, renderTimeMs };
+
+    const isometricImage = rawImageUrl.startsWith("data:") ? rawImageUrl : await fetchAsDataUrl(rawImageUrl);
+    return { isometricImage, renderTimeMs };
 };
