@@ -125,3 +125,7 @@ Open http://localhost:5173 and log in with a Puter account. No `.env` is needed.
 - Base app structure follows the JavaScript Mastery "Roomify" tutorial. The floor plan detector, its training and evaluation, the browser integration, input validation, direct storage, and the redesign were added in this project.
 - Datasets: CubiCasa5K (via FloorPlansV2 on Hugging Face), Caltech101.
 - AI tools (Claude) were used to help with code and debugging. See the report's AI tools disclosure.
+
+
+## Made By
+- Muhammad Taha
